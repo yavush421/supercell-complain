@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supercell Dilekçe Platformu</title>
+<style>
+body{font-family:Arial;margin:0;background:#f4f4f4}
+header{background:#0281ff;color:white;padding:15px;text-align:center}
+header img{height:120px;display:block;margin:0 auto 8px auto}
+.container{max-width:900px;margin:auto;padding:20px}
+.card{background:white;padding:15px;margin-bottom:15px;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+button{padding:8px 14px;border:none;border-radius:6px;background:#3498db;color:white;cursor:pointer}
+input,textarea{width:100%;padding:8px;margin-top:5px;margin-bottom:10px}
+#loginBox{max-width:400px;margin:40px auto}
+#welcome{font-weight:bold;margin-top:10px}
+</style>
+</head>
+<body>
+
+<header>
+<img src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ffontmeme.com%2Fimages%2Fsupercell_logo.jpg&f=1&nofb=1" alt="Supercell">
+<h1>Dilekçe</h1>
+<p>Konu: Aile Dostu bir klübe siber saldırı</p>
+<p id="welcome"></p>
+</header>
+
+<div id="loginBox" class="card">
+<h2>Giriş Yap</h2>
+<input id="username" placeholder="Kullanıcı adı">
+<input id="password" type="password" placeholder="Şifre">
+<button onclick="login()">Giriş</button>
+<p id="loginStatus"></p>
+</div>
+
+<div class="container" id="app" style="display:none">
+
+<div class="card">
+<h2>Savunma</h2>
+<input id="title" placeholder="Başlık">
+<textarea id="content" placeholder="Dilekçe açıklaması"></textarea>
+<button onclick="createPetition()">Oluştur</button>
+</div>
+
+<div id="petitionList"></div>
+
+</div>
+
+<script>
+let petitions = JSON.parse(localStorage.getItem("petitions")) || [];
+let currentUser = localStorage.getItem("user") || "";
+
+function login(){
+const user=document.getElementById('username').value;
+const pass=document.getElementById('password').value;
+
+if(user.length<3||pass.length<3){
+document.getElementById('loginStatus').innerText='Geçersiz giriş';
+return;
+}
+
+console.log("Giriş yapan kullanıcı:", pass);
+
+localStorage.setItem('user',user);
+currentUser = user;
+
+document.getElementById('welcome').innerText = "Hoşgeldin " + user;
+
+document.getElementById('loginBox').style.display='none';
+document.getElementById('app').style.display='block';
+
+render();
+}
+
+function createPetition(){
+const title=document.getElementById('title').value;
+const content=document.getElementById('content').value;
+
+if(!title||!content){
+alert('Boş bırakamazsın');
+return;
+}
+
+petitions.push({title,content,sign:0,signedBy:[]});
+localStorage.setItem("petitions", JSON.stringify(petitions));
+render();
+}
+
+function signPetition(index){
+const user = currentUser;
+if(!user) return;
+
+if(petitions[index].signedBy.includes(user)){
+alert("Zaten imzalamışsın.");
+return;
+}
+
+petitions[index].signedBy.push(user);
+petitions[index].sign = petitions[index].signedBy.length;
+
+localStorage.setItem("petitions", JSON.stringify(petitions));
+render();
+}
+
+function render(){
+const list=document.getElementById('petitionList');
+list.innerHTML='';
+
+petitions.forEach((p,i)=>{
+list.innerHTML+=`
+<div class="card">
+<h3>${p.title}</h3>
+<p>${p.content}</p>
+<p>İmza: ${p.sign}</p>
+<button onclick="signPetition(${i})">İmzala</button>
+</div>
+`;
+});
+}
+
+if(localStorage.getItem('user')){
+currentUser = localStorage.getItem('user');
+document.getElementById('loginBox').style.display='none';
+document.getElementById('app').style.display='block';
+document.getElementById('welcome').innerText = "Hoşgeldin " + currentUser;
+render();
+}
+
+render();
+</script>
+
+</body>
+</html>
